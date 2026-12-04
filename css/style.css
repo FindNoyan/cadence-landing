@@ -420,6 +420,20 @@ summary:focus-visible {
   color: var(--muted);
 }
 
+/* Scroll reveal: sections fade in as they enter the viewport.
+   The `reveal` class is added by JavaScript only, never in the
+   markup, so without JS every section stays visible. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 @media (max-width: 780px) {
   .nav__inner { flex-wrap: wrap; row-gap: 12px; }
   .nav__links { order: 3; flex-basis: 100%; gap: 20px; }
@@ -431,4 +445,7 @@ summary:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  /* Reveal safety net: even if JS added the class, reduced-motion
+     users never see a hidden section. */
+  .reveal { opacity: 1; transform: none; }
 }

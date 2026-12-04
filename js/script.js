@@ -1,4 +1,32 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Scroll reveal: fade each section in as it enters the viewport.
+  // Progressive enhancement — the `reveal` class is added here, never
+  // in the markup, so without JavaScript every section stays visible.
+  // Respects `prefers-reduced-motion`: no animation at all when reduced.
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReducedMotion) {
+    const revealSections = document.querySelectorAll("main section");
+    if (typeof IntersectionObserver === "undefined") {
+      // Very old browser: show everything, no animation.
+      revealSections.forEach((section) => section.classList.add("is-visible"));
+    } else {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+      revealSections.forEach((section) => {
+        section.classList.add("reveal");
+        revealObserver.observe(section);
+      });
+    }
+  }
+
   const slot = document.getElementById("fillSlot");
   if (slot) {
     setTimeout(() => slot.classList.add("is-visible"), 500);
