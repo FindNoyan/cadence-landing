@@ -27,6 +27,87 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Interactive booking demo (roadmap item 10): pick a day, see its demo
+  // slot fill in the hero mock. Built by JavaScript only, so without JS
+  // the page is exactly today's page: the Tuesday slot still fills after
+  // 500ms and no demo controls appear.
+  const heroInner = document.querySelector(".hero__inner");
+  const mock = document.querySelector(".mock");
+  if (heroInner && mock) {
+    // Demo times only — the status line says so, and nothing is booked.
+    const demoSlots = {
+      Mon: { full: "Monday", label: "Team standup · 9:30am" },
+      Tue: { full: "Tuesday", label: "Design review · 2:00pm" },
+      Wed: { full: "Wednesday", label: "Client call · 11:00am" },
+      Thu: { full: "Thursday", label: "Sprint planning · 10:00am" },
+    };
+    const dayRows = {};
+    mock.querySelectorAll(".mock__row").forEach((row) => {
+      const day = row.children[0].textContent.trim();
+      if (demoSlots[day]) dayRows[day] = row.querySelector(".mock__slot");
+    });
+
+    const fillDay = (day) => {
+      Object.keys(dayRows).forEach((d) => {
+        const slot = dayRows[d];
+        slot.classList.remove("mock__slot--fill", "is-visible");
+        slot.textContent = "";
+        if (d === day) {
+          slot.classList.add("mock__slot--fill");
+          const label = document.createElement("span");
+          label.className = "mock__slot-label";
+          label.textContent = demoSlots[d].label;
+          slot.appendChild(label);
+          // Add is-visible on the next frame so the fade-in replays.
+          void slot.offsetWidth;
+          slot.classList.add("is-visible");
+        }
+      });
+    };
+
+    const demo = document.createElement("div");
+    demo.className = "demo";
+    const caption = document.createElement("p");
+    caption.className = "demo__label";
+    caption.textContent = "Try the demo — pick a day";
+    const days = document.createElement("div");
+    days.className = "demo__days";
+    days.setAttribute("role", "group");
+    days.setAttribute("aria-label", "Pick a demo day");
+    const status = document.createElement("p");
+    status.className = "demo__status";
+    status.setAttribute("aria-live", "polite");
+    const buttons = {};
+    Object.keys(demoSlots).forEach((day) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "demo__day";
+      button.textContent = day;
+      button.setAttribute("aria-pressed", day === "Tue" ? "true" : "false");
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") === "true") return;
+        Object.values(buttons).forEach((b) =>
+          b.setAttribute("aria-pressed", "false")
+        );
+        button.setAttribute("aria-pressed", "true");
+        fillDay(day);
+        status.textContent =
+          demoSlots[day].full +
+          " — " +
+          demoSlots[day].label +
+          ". Demo times — nothing is booked.";
+      });
+      days.appendChild(button);
+      buttons[day] = button;
+    });
+    status.textContent =
+      "Tuesday — Design review · 2:00pm. Demo times — nothing is booked.";
+    demo.appendChild(caption);
+    demo.appendChild(days);
+    demo.appendChild(status);
+    heroInner.appendChild(demo);
+  }
+
   const slot = document.getElementById("fillSlot");
   if (slot) {
     setTimeout(() => slot.classList.add("is-visible"), 500);
